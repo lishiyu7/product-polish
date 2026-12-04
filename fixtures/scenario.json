@@ -1,0 +1,13 @@
+{
+  "viewport": { "width": 1280, "height": 800 },
+  "locale": "zh-CN",
+  "video": false,
+  "steps": [
+    { "id": "01-home", "action": "goto", "path": "/", "shot": "home", "fullPage": true },
+    { "id": "02-hover", "action": "hover", "selector": ".row", "shot": "hover", "state": "悬停", "wait": 200 },
+    { "id": "03-press", "action": "pressHold", "selector": "#delete", "state": "按下", "capture": "inner" },
+    { "id": "04-error", "action": "click", "selector": "#add", "shot": "error", "state": "出错", "wait": 200 },
+    { "id": "05-lang", "action": "click", "selector": "#lang", "shot": "lang", "state": "换内容", "wait": 200 },
+    { "id": "06-delete", "action": "click", "selector": "#delete", "shot": "empty", "state": "换内容", "wait": 200 }
+  ]
+}

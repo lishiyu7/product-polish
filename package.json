@@ -1,0 +1,30 @@
+{
+  "name": "product-polish",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Product experience polish skill: audit a task flow with system-over-user principles and state-change motion, fix it, verify it, and review it.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "context": "node scripts/context.mjs",
+    "serve": "node scripts/serve.mjs",
+    "states": "node scripts/states.mjs",
+    "packet": "node scripts/packet.mjs",
+    "review-gpt": "node scripts/review-gpt.mjs",
+    "render": "node scripts/render.mjs",
+    "selftest": "node scripts/selftest.mjs"
+  },
+  "keywords": [
+    "skill",
+    "ux",
+    "motion",
+    "product-polish"
+  ],
+  "author": "lishiyu7",
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

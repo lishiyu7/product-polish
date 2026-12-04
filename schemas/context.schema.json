@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "product-polish/context.schema.json",
+  "title": "context.json",
+  "type": "object",
+  "required": ["root", "out", "type", "pages", "navLinks"],
+  "properties": {
+    "root": { "type": "string" },
+    "out": { "type": "string" },
+    "type": { "enum": ["static", "npm", "unknown"] },
+    "framework": { "type": ["string", "null"] },
+    "git": { "type": "boolean" },
+    "packageJson": {
+      "type": ["object", "null"],
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "scripts": { "type": "object" },
+        "framework": { "type": ["string", "null"] }
+      }
+    },
+    "start": {
+      "type": ["object", "null"],
+      "properties": {
+        "script": { "type": "string" },
+        "command": { "type": "string" },
+        "suggestedUrl": { "type": "string" }
+      }
+    },
+    "htmlFiles": { "type": "array", "items": { "type": "string" } },
+    "pages": { "type": "array", "items": { "type": "string" } },
+    "navLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "href"],
+        "properties": {
+          "text": { "type": "string" },
+          "href": { "type": "string" }
+        }
+      }
+    },
+    "generatedAt": { "type": "string" }
+  }
+}

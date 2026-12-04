@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "product-polish/findings.schema.json",
+  "title": "findings.json",
+  "type": "object",
+  "required": ["items"],
+  "properties": {
+    "flow": { "type": "string" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "location", "severity"],
+        "properties": {
+          "id": { "type": "string" },
+          "location": { "type": "string" },
+          "lens": { "enum": ["principles", "motion"] },
+          "principle": { "type": "string" },
+          "state": { "type": "string" },
+          "severity": { "enum": ["P0", "P1", "P2"] },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "type": { "enum": ["provided", "observed", "inferred", "unknown"] },
+              "ref": { "type": "string" }
+            }
+          },
+          "impact": { "type": "string" },
+          "suggestion": { "type": "string" },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "status": { "enum": ["open", "fixed", "recorded", "asked", "rejected"] },
+          "ask_first": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

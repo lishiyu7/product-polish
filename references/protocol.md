@@ -13,6 +13,30 @@
 
 一次只审**一条主路径**。跨页可以，但不自动遍历全站。
 
+## 脚本用法（快速开始）
+
+所有脚本共用一个 `--out <artifact-dir>`。先跑 `context` 建目录，再把同一个 `--out` 传给后续脚本。
+
+```bash
+node scripts/context.mjs --root <project> --out <artifact-dir>
+node scripts/serve.mjs   --out <artifact-dir>
+# 写 <artifact-dir>/scenario.json
+node scripts/states.mjs  --out <artifact-dir>
+# 写 <artifact-dir>/findings.json
+node scripts/packet.mjs  --out <artifact-dir> [--mode auto|git|patch] [--base <commit>]
+node scripts/review-gpt.mjs --out <artifact-dir> [--dry-run] [--no-codex]
+# 达到阈值时写 <artifact-dir>/review.json
+node scripts/render.mjs  --out <artifact-dir>
+node scripts/serve.mjs   --out <artifact-dir> --stop
+```
+
+- `serve`：静态项目起内置服务器；npm 项目读 `dev/start/serve` 脚本。`--stop` 收尾。
+- `states`：默认读 `<out>/scenario.json`；`--headful` 可看真实浏览器。
+- `packet`：`auto` 判断 git；`git` 用 `git diff`；`patch` 用 `snapshots/` 生成 `changes.patch`。
+- `review-gpt`：`codex login` 后自动复审；未登录 / 不可用自动降级为 `review-prompt.md`。
+- `render`：默认读 `<out>/review.json`，输出 `<out>/review.html`。
+- `selftest`：用 `demo/` + `fixtures/` 跑一遍全链路（不含真实 codex 复审）。
+
 ## 步骤 0 · 上下文与主路径
 
 读：`README`、`package.json`、路由表、导航、主要 CTA、已有产品文档。
@@ -232,7 +256,7 @@ git / gitlab 仓库：把 `.product-polish/` 写进 `.git/info/exclude`（只本
 - [ ] 浏览器实测证据齐全（before / after）
 - [ ] 用户亲手实测通过
 
-## 脚本契约（阶段二）
+## 脚本契约
 
 Agent 只写 JSON，脚本做确定性动作：
 
@@ -242,7 +266,7 @@ Agent 只写 JSON，脚本做确定性动作：
 | `serve` | `context.json` | `serve.json` |
 | `states` | `scenario.json` + URL | `states/*` + `states.json` |
 | `packet` | `findings.json` + 截图 + 快照 | `packet.md` + diff/patch |
-| `review-gpt` | `packet.md` | 复审输出 / `review-prompt.md` |
+| `review-gpt` | `packet.md` | `review-gpt.md` / `review-prompt.md` |
 | `render` | `review.json` + 模板 | `review.html` |
 
-判断（命中哪条原则、定级、怎么改、GPT 意见采不采）始终由 Agent 做。
+判断（命中哪条原则、定级、怎么改、GPT 意见采不采）始终由 Agent 做。`schema/` 下的四个 JSON Schema 是 Agent 写文件时的格式约束。

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>product-polish review</title>
+<style>
+  :root {
+    --ink: #1f1e1b;
+    --muted: #6f6b63;
+    --line: #ddd8cf;
+    --paper: #fbfaf7;
+    --wash: #f3f0e9;
+    --p0: #a4463b;
+    --p1: #9a6a1f;
+    --p2: #4c7089;
+    --ok: #3f6b4f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 44px 24px 80px; }
+  .kicker { margin: 0; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  h1 { margin: 10px 0 0; font-size: 36px; line-height: 1.2; letter-spacing: -.02em; }
+  .flow { margin: 8px 0 0; color: var(--muted); }
+  .summary { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 0; }
+  .tile { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); background: #fff; }
+  .tile b { color: var(--ink); margin-right: 6px; }
+  .tile.P0 { border-color: #e3c9c4; color: var(--p0); }
+  .tile.P1 { border-color: #e5d8bc; color: var(--p1); }
+  .tile.P2 { border-color: #c9d7df; color: var(--p2); }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 26px 0 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters button, #export {
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer;
+  }
+  .filters button.on { border-color: var(--ink); color: var(--ink); }
+  #export { background: var(--ink); border-color: var(--ink); color: #fff; }
+  main { display: flex; flex-direction: column; gap: 16px; }
+  .card { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; background: #fff; padding: 20px 22px; }
+  .card.sev-P0 { border-left-color: var(--p0); }
+  .card.sev-P1 { border-left-color: var(--p1); }
+  .card.sev-P2 { border-left-color: var(--p2); }
+  .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font-size: 19px; line-height: 1.35; }
+  .badge { font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); }
+  .badge.P0 { color: var(--p0); border-color: #e3c9c4; }
+  .badge.P1 { color: var(--p1); border-color: #e5d8bc; }
+  .badge.P2 { color: var(--p2); border-color: #c9d7df; }
+  .id { margin-left: auto; font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .meta { margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .meta span { background: var(--wash); border-radius: 4px; padding: 2px 6px; }
+  .ask { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #f7efe4; color: #7a4f16; font-size: 13px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 0; }
+  .shot { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--wash); }
+  .shot figcaption { padding: 6px 10px; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot .none { padding: 26px 12px; text-align: center; color: var(--muted); font-size: 13px; }
+  .copy { display: grid; gap: 10px; margin: 16px 0 0; }
+  .copy section { border-top: 1px dashed var(--line); padding-top: 10px; }
+  .copy h3 { margin: 0 0 4px; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); letter-spacing: .06em; }
+  .copy p { margin: 0; }
+  .decide { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
+  .decide button { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  .decide button.accept.on { border-color: var(--ok); color: var(--ok); background: #eef5f0; }
+  .decide button.reject.on { border-color: var(--p0); color: var(--p0); background: #f9eeec; }
+  .decide button.ask.on { border-color: var(--p1); color: var(--p1); background: #fbf4e7; }
+  .empty { padding: 40px 0; color: var(--muted); text-align: center; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 720px) {
+    h1 { font-size: 28px; }
+    .shots { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">product-polish · review</p>
+    <h1 id="title"></h1>
+    <p id="flow" class="flow"></p>
+    <div id="summary" class="summary"></div>
+    <div class="toolbar">
+      <div id="filters" class="filters"></div>
+      <button id="export" type="button">导出决定</button>
+    </div>
+  </header>
+  <main id="items"></main>
+  <footer>
+    <p>决定只存在本地；导出 JSON 后交回 Agent。页面不修改源文件，也不代表已上线。</p>
+  </footer>
+</div>
+<script id="review-data" type="application/json">/*__REVIEW_DATA__*/</script>
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById('review-data').textContent || '{}');
+  const storageKey = 'pp-review:' + (data.title || 'untitled');
+  const decisions = load();
+  const filter = { severity: 'all' };
+
+  const titleEl = document.getElementById('title');
+  const flowEl = document.getElementById('flow');
+  const summaryEl = document.getElementById('summary');
+  const filtersEl = document.getElementById('filters');
+  const itemsEl = document.getElementById('items');
+  const exportEl = document.getElementById('export');
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (key === 'class') node.className = value;
+      else if (key.startsWith('on') && typeof value === 'function') node.addEventListener(key.slice(2), value);
+      else if (value !== null && value !== undefined) node.setAttribute(key, value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined) continue;
+      node.append(typeof child === 'string' || typeof child === 'number' ? document.createTextNode(String(child)) : child);
+    }
+    return node;
+  }
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+    catch (err) { return {}; }
+  }
+
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(decisions)); }
+    catch (err) { /* file:// 下可能不可用 */ }
+  }
+
+  function counts() {
+    const out = { P0: 0, P1: 0, P2: 0 };
+    for (const item of data.items || []) out[item.severity] = (out[item.severity] || 0) + 1;
+    return out;
+  }
+
+  function shot(src, label, fallback) {
+    const fig = el('figure', { class: 'shot' });
+    fig.append(el('figcaption', {}, label));
+    if (src) {
+      fig.append(el('img', { src, alt: label, loading: 'lazy' }));
+    } else {
+      fig.append(el('div', { class: 'none' }, fallback || '未提供'));
+    }
+    return fig;
+  }
+
+  function decisionButton(item, value, label) {
+    const on = decisions[item.id] === value;
+    return el('button', {
+      type: 'button',
+      class: value + (on ? ' on' : ''),
+      onclick: () => {
+        if (decisions[item.id] === value) delete decisions[item.id];
+        else decisions[item.id] = value;
+        save();
+        render();
+      },
+    }, label);
+  }
+
+  function card(item) {
+    const lens = item.lens === 'motion'
+      ? '状态 · ' + (item.state || '')
+      : '原则 · ' + (item.principle || '');
+
+    const head = el('div', { class: 'card-head' },
+      el('span', { class: 'badge ' + (item.severity || '') }, item.severity || '—'),
+      el('h2', {}, item.title || item.id || '未命名问题'),
+      el('span', { class: 'id' }, item.id || '')
+    );
+
+    const meta = el('div', { class: 'meta' },
+      el('span', {}, item.location || '未标注位置'),
+      el('span', {}, lens),
+      item.evidence ? el('span', {}, '证据 · ' + item.evidence) : null,
+      item.status ? el('span', {}, '状态 · ' + item.status) : null
+    );
+
+    const node = el('article', { class: 'card sev-' + (item.severity || '') }, head, meta);
+
+    if (item.askFirst) {
+      node.append(el('p', { class: 'ask' }, '需先确认：业务规则 / 数据口径 / 不可逆操作 / 事实性文案。'));
+    }
+
+    const shots = el('div', { class: 'shots' },
+      shot(item.before, 'Before', '没有 before 截图'),
+      shot(item.after, 'After', '还没有 after 截图')
+    );
+    node.append(shots);
+
+    const copy = el('div', { class: 'copy' },
+      el('section', {}, el('h3', {}, '影响'), el('p', {}, item.impact || '未说明')),
+      el('section', {}, el('h3', {}, '建议'), el('p', {}, item.suggestion || '未给出'))
+    );
+    node.append(copy);
+
+    node.append(el('div', { class: 'decide' },
+      decisionButton(item, 'accept', '采用'),
+      decisionButton(item, 'reject', '拒绝'),
+      decisionButton(item, 'ask', '待确认')
+    ));
+
+    return node;
+  }
+
+  function render() {
+    titleEl.textContent = data.title || 'product-polish review';
+    flowEl.textContent = data.flow || '';
+
+    const c = counts();
+    summaryEl.replaceChildren(...['P0', 'P1', 'P2'].map((sev) =>
+      el('span', { class: 'tile ' + sev }, el('b', {}, String(c[sev] || 0)), sev)
+    ));
+
+    filtersEl.replaceChildren(...['all', 'P0', 'P1', 'P2'].map((sev) =>
+      el('button', {
+        type: 'button',
+        class: filter.severity === sev ? 'on' : '',
+        onclick: () => { filter.severity = sev; render(); },
+      }, sev === 'all' ? '全部' : sev)
+    ));
+
+    const items = (data.items || []).filter((item) => filter.severity === 'all' || item.severity === filter.severity);
+    itemsEl.replaceChildren(...(items.length ? items.map(card) : [el('p', { class: 'empty' }, '没有这一类问题。')]));
+  }
+
+  exportEl.addEventListener('click', () => {
+    const payload = {
+      review: data.title || '',
+      exportedAt: new Date().toISOString(),
+      decisions,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'review-decisions.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

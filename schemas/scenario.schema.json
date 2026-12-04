@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "product-polish/scenario.schema.json",
+  "title": "scenario.json",
+  "type": "object",
+  "required": ["steps"],
+  "properties": {
+    "baseUrl": { "type": "string" },
+    "viewport": {
+      "type": "object",
+      "properties": {
+        "width": { "type": "number" },
+        "height": { "type": "number" }
+      }
+    },
+    "locale": { "type": "string" },
+    "reducedMotion": { "enum": ["reduce", "no-preference"] },
+    "video": { "type": "boolean" },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "id": { "type": "string" },
+          "action": {
+            "enum": [
+              "goto",
+              "click",
+              "hover",
+              "press",
+              "pressHold",
+              "type",
+              "fill",
+              "select",
+              "key",
+              "scroll",
+              "wait",
+              "screenshot",
+              "evaluate"
+            ]
+          },
+          "selector": { "type": "string" },
+          "path": { "type": "string" },
+          "url": { "type": "string" },
+          "text": { "type": "string" },
+          "value": { "type": "string" },
+          "key": { "type": "string" },
+          "script": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "ms": { "type": "number" },
+          "timeout": { "type": "number" },
+          "wait": { "type": "number" },
+          "waitFor": { "type": "string" },
+          "waitUntil": { "enum": ["load", "domcontentloaded", "networkidle", "commit"] },
+          "shot": { "type": ["string", "boolean"] },
+          "state": { "type": "string" },
+          "capture": { "enum": ["inner"] },
+          "optional": { "type": "boolean" },
+          "fullPage": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

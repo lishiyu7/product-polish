@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskbox — 任务清单</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1 data-zh="任务清单" data-en="Task list">任务清单</h1>
+    <button id="lang" class="ghost" type="button">EN</button>
+  </header>
+
+  <section class="compose" aria-labelledby="compose-title">
+    <h2 id="compose-title" data-zh="添加任务" data-en="Add a task">添加任务</h2>
+
+    <label class="field">
+      <span data-zh="城市" data-en="City">城市</span>
+      <input id="city" autocomplete="off" placeholder="请输入城市">
+    </label>
+    <p class="hint" data-zh="请输入你所在的城市，用于估算时区。" data-en="Enter your city so we can estimate the time zone.">请输入你所在的城市，用于估算时区。</p>
+
+    <label class="field">
+      <span data-zh="备注（高级）" data-en="Note (advanced)">备注（高级）</span>
+      <input id="note" autocomplete="off" placeholder="可选">
+    </label>
+    <p class="hint" data-zh="可选：任何需要记住的信息。" data-en="Optional: anything worth remembering.">可选：任何需要记住的信息。</p>
+
+    <button id="add" class="primary" type="button" data-zh="添加任务" data-en="Add task">添加任务</button>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section class="board" aria-labelledby="board-title">
+    <h2 id="board-title" data-zh="今天" data-en="Today">今天</h2>
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty" hidden></p>
+  </section>
+
+  <footer class="actions">
+    <button id="save" class="secondary" type="button" data-zh="保存" data-en="Save">保存</button>
+    <button id="delete" class="danger" type="button" data-zh="删除全部" data-en="Delete all">删除全部</button>
+    <button id="clear" class="ghost" type="button" data-zh="清空" data-en="Clear">清空</button>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

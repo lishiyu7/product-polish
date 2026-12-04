@@ -1,0 +1,53 @@
+{
+  "title": "Taskbox 体验打磨",
+  "flow": "首页 → 添加任务 → 出错 → 切换语言 → 删除全部",
+  "generatedAt": "2026-12-04",
+  "summary": { "P0": 1, "P1": 1, "P2": 1 },
+  "items": [
+    {
+      "id": "F-003",
+      "title": "删除全部紧挨保存，且无确认无撤销",
+      "severity": "P0",
+      "location": "actions/delete",
+      "lens": "principles",
+      "principle": "常用的做好，会丢东西的难误触",
+      "evidence": "observed · states/06-delete-empty.png",
+      "before": "states/06-delete-empty.png",
+      "after": null,
+      "impact": "删除全部紧挨保存，无确认无撤销，误触即丢数据",
+      "suggestion": "与保存拉开距离；二次确认 + 撤销",
+      "askFirst": false,
+      "status": "open"
+    },
+    {
+      "id": "F-001",
+      "title": "城市本可由系统推断，却让用户手填",
+      "severity": "P1",
+      "location": "compose/city",
+      "lens": "principles",
+      "principle": "系统能判断的不交给用户",
+      "evidence": "observed · states/01-home-home.png",
+      "before": "states/01-home-home.png",
+      "after": null,
+      "impact": "用户必须手填城市，系统本可从时区 / 历史推断",
+      "suggestion": "首次进入自动推断城市，允许修改",
+      "askFirst": false,
+      "status": "open"
+    },
+    {
+      "id": "F-002",
+      "title": "高级备注在第一步就出现",
+      "severity": "P2",
+      "location": "compose/note",
+      "lens": "principles",
+      "principle": "此刻没用的不出现",
+      "evidence": "observed · states/01-home-home.png",
+      "before": "states/01-home-home.png",
+      "after": null,
+      "impact": "高级备注在第一步就出现，增加认知负担",
+      "suggestion": "收进「更多」或第二步",
+      "askFirst": false,
+      "status": "open"
+    }
+  ]
+}

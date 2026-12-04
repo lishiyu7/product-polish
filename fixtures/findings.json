@@ -1,0 +1,44 @@
+{
+  "flow": "首页 → 添加任务 → 出错 → 切换语言 → 删除全部",
+  "items": [
+    {
+      "id": "F-001",
+      "location": "compose/city",
+      "lens": "principles",
+      "principle": "系统能判断的不交给用户",
+      "severity": "P1",
+      "evidence": { "type": "observed", "ref": "states/01-home-home.png" },
+      "impact": "用户必须手填城市，系统本可从时区 / 历史推断",
+      "suggestion": "首次进入自动推断城市，允许修改",
+      "confidence": "high",
+      "status": "open",
+      "ask_first": false
+    },
+    {
+      "id": "F-002",
+      "location": "compose/note",
+      "lens": "principles",
+      "principle": "此刻没用的不出现",
+      "severity": "P2",
+      "evidence": { "type": "observed", "ref": "states/01-home-home.png" },
+      "impact": "高级备注在第一步就出现，增加认知负担",
+      "suggestion": "收进「更多」或第二步",
+      "confidence": "high",
+      "status": "open",
+      "ask_first": false
+    },
+    {
+      "id": "F-003",
+      "location": "actions/delete",
+      "lens": "principles",
+      "principle": "常用的做好，会丢东西的难误触",
+      "severity": "P0",
+      "evidence": { "type": "observed", "ref": "states/06-delete-empty.png" },
+      "impact": "删除全部紧挨保存，无确认无撤销，误触即丢数据",
+      "suggestion": "与保存拉开距离；二次确认 + 撤销",
+      "confidence": "high",
+      "status": "open",
+      "ask_first": false
+    }
+  ]
+}

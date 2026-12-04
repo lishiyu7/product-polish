@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "product-polish/review.schema.json",
+  "title": "review.json",
+  "type": "object",
+  "required": ["title", "items"],
+  "properties": {
+    "title": { "type": "string" },
+    "flow": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "baseline": { "type": "string" },
+    "summary": { "type": "object" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "severity"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "severity": { "enum": ["P0", "P1", "P2"] },
+          "location": { "type": "string" },
+          "lens": { "type": "string" },
+          "principle": { "type": "string" },
+          "state": { "type": "string" },
+          "evidence": { "type": "string" },
+          "before": { "type": ["string", "null"] },
+          "after": { "type": ["string", "null"] },
+          "impact": { "type": "string" },
+          "suggestion": { "type": "string" },
+          "askFirst": { "type": "boolean" },
+          "status": { "type": "string" }
+        }
+      }
+    }
+  }
+}
