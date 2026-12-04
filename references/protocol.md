@@ -33,7 +33,7 @@ node scripts/serve.mjs   --out <artifact-dir> --stop
 - `serve`：静态项目起内置服务器；npm 项目读 `dev/start/serve` 脚本。`--stop` 收尾。
 - `states`：默认读 `<out>/scenario.json`；`--headful` 可看真实浏览器。
 - `packet`：`auto` 判断 git；`git` 用 `git diff`；`patch` 用 `snapshots/` 生成 `changes.patch`。
-- `review-gpt`：`codex login` 后自动复审；未登录 / 不可用自动降级为 `review-prompt.md`。
+- `review-gpt`：`codex` 可调用时自动复审；调用失败 / 不可用自动降级为 `review-prompt.md`。
 - `render`：默认读 `<out>/review.json`，输出 `<out>/review.html`。
 - `selftest`：用 `demo/` + `fixtures/` 跑一遍全链路（不含真实 codex 复审）。
 
@@ -159,6 +159,8 @@ codex exec -s read-only "你是产品审查者。只评体验，不评代码风�
 
 处理意见：逐条对照证据，采纳 / 拒绝都写理由；**不盲从**。
 
+**复审收敛**：默认最多 3 轮。满足「无新增 P0 / P1」即收口，剩余 P2 记入待办，不作为阻塞项。只有出现 P0、真实数据丢失风险或目标范围内的 P1 才进入下一轮；codex 提出的新功能 / 信息架构改动若超出「不改产品是什么」的边界，记录后拒绝。连续多轮只出 P2 时，停止复审并把精力放回真实项目验收。
+
 ## 步骤 8 · 用户实测与交付
 
 - 打开页面（Windows `start`，macOS `open`）
@@ -252,7 +254,7 @@ git / gitlab 仓库：把 `.product-polish/` 写进 `.git/info/exclude`（只本
 - [ ] P0 / P1 清零
 - [ ] P2 全部记录成待办
 - [ ] 两镜复查完成
-- [ ] codex 复审无新增 P0 / P1
+- [ ] codex 复审无新增 P0 / P1（默认最多 3 轮；只出 P2 即收口）
 - [ ] 浏览器实测证据齐全（before / after）
 - [ ] 用户亲手实测通过
 

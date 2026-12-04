@@ -5,7 +5,7 @@ import { readJson, writeJson } from './lib/io.mjs';
 import { abs } from './lib/paths.mjs';
 import { launchBrowser } from './lib/browser.mjs';
 
-async function act(page, step, baseUrl, { id, statesDir }) {
+async function act(page, step, baseUrl, { id, statesDir, downloadsDir, meta }) {
   const target = step.path
     ? new URL(step.path, baseUrl).href
     : step.url
@@ -17,7 +17,10 @@ async function act(page, step, baseUrl, { id, statesDir }) {
       await page.goto(target, { waitUntil: step.waitUntil || 'domcontentloaded' });
       break;
     case 'click':
-      await page.click(step.selector, { timeout: step.timeout || 5000 });
+      await page.click(step.selector, {
+        timeout: step.timeout || 5000,
+        ...(step.position ? { position: step.position } : {}),
+      });
       break;
     case 'hover':
       await page.hover(step.selector, { timeout: step.timeout || 5000 });
@@ -60,9 +63,29 @@ async function act(page, step, baseUrl, { id, statesDir }) {
       break;
     case 'screenshot':
       break;
-    case 'evaluate':
-      await page.evaluate(step.script);
+    case 'download': {
+      fs.mkdirSync(downloadsDir, { recursive: true });
+      const [download] = await Promise.all([
+        page.waitForEvent('download', { timeout: step.timeout || 10000 }),
+        page.click(step.selector, { timeout: step.timeout || 5000 }),
+      ]);
+      const suggested = download.suggestedFilename() || `${id}.bin`;
+      const file = path.join(downloadsDir, `${id}-${suggested}`);
+      await download.saveAs(file);
+      meta.download = {
+        file: path.relative(path.dirname(downloadsDir), file).split(path.sep).join('/'),
+        size: fs.statSync(file).size,
+      };
       break;
+    }
+    case 'evaluate': {
+      // page.evaluate treats a plain string as an expression. A scenario that
+      // passes `() => { ... }` expects it to run, so call function expressions.
+      const raw = String(step.script || '').trim();
+      const expression = /^(\(|function\b|async\b)/.test(raw) ? `(${raw})()` : raw;
+      await page.evaluate(expression);
+      break;
+    }
     default:
       throw new Error(`unknown action: ${step.action}`);
   }
@@ -85,6 +108,7 @@ async function main() {
 
   const statesDir = path.join(out, 'states');
   const videoDir = path.join(out, 'video');
+  const downloadsDir = path.join(out, 'downloads');
   fs.mkdirSync(statesDir, { recursive: true });
   fs.mkdirSync(videoDir, { recursive: true });
 
@@ -96,6 +120,8 @@ async function main() {
     locale: scenario.locale || 'zh-CN',
     reducedMotion: scenario.reducedMotion || 'no-preference',
   };
+  if (scenario.hasTouch) contextOptions.hasTouch = true;
+  if (scenario.isMobile) contextOptions.isMobile = true;
 
   let context;
   const videoLogs = [];
@@ -123,6 +149,10 @@ async function main() {
   page.on('requestfailed', (req) =>
     logs.push({ type: 'requestfailed', url: req.url(), failure: req.failure()?.errorText || null })
   );
+  page.on('dialog', async (dialog) => {
+    logs.push({ type: 'dialog', dialogType: dialog.type(), message: dialog.message() });
+    await dialog.accept();
+  });
   page.on('response', (res) => {
     if (res.status() >= 400) logs.push({ type: 'http', status: res.status(), url: res.url() });
   });
@@ -135,7 +165,8 @@ async function main() {
     const id = step.id || `step-${String(i + 1).padStart(2, '0')}`;
 
     try {
-      const innerShot = await act(page, step, baseUrl, { id, statesDir });
+      const meta = {};
+      const innerShot = await act(page, step, baseUrl, { id, statesDir, downloadsDir, meta });
 
       if (step.waitFor) {
         await page.waitForSelector(step.waitFor, { timeout: step.timeout || 5000 });
@@ -161,6 +192,7 @@ async function main() {
         selector: step.selector || null,
         state: step.state || null,
         shot,
+        download: meta.download || null,
         evidence: 'observed',
         ok: true,
       });

@@ -5,11 +5,12 @@ import { parseArgs, fail } from './lib/args.mjs';
 import { readJson, readText, writeText, exists } from './lib/io.mjs';
 import { abs } from './lib/paths.mjs';
 
-function codexStatus() {
-  const result = spawnSync('codex', ['login', 'status'], { encoding: 'utf8' });
-  const text = `${result.stdout || ''}\n${result.stderr || ''}`.trim();
-  const loggedIn = result.status === 0 && !/not logged in/i.test(text);
-  return { loggedIn, text };
+function codexAvailable() {
+  const result = spawnSync('codex', ['--version'], {
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  });
+  return result.status === 0;
 }
 
 try {
@@ -39,6 +40,7 @@ try {
     '',
     '输出：新问题（位置 / 证据 / 严重度 / 建议）+ 对已修项的质疑 + 结论。',
     '不要重写代码。不要泛泛而谈。',
+    '不要调用任何 skill、不要执行额外脚本或搜索；直接读 packet.md 与其中引用的文件即可。',
   ].join('\n');
 
   const promptFile = path.join(out, 'review-prompt.md');
@@ -49,16 +51,15 @@ try {
     process.exit(0);
   }
 
-  const status = codexStatus();
-  if (!status.loggedIn || args['no-codex']) {
+  if (args['no-codex'] || !codexAvailable()) {
     console.log(
       JSON.stringify(
         {
           ok: true,
           mode: 'fallback',
-          reason: status.loggedIn ? '--no-codex' : 'codex not logged in',
+          reason: args['no-codex'] ? '--no-codex' : 'codex unavailable',
           promptFile,
-          hint: 'codex login 后可自动复审；否则把 review-prompt.md 贴给 GPT。',
+          hint: '把 review-prompt.md 贴给 GPT，或修好 codex 后重跑。',
         },
         null,
         2
@@ -67,21 +68,31 @@ try {
     process.exit(0);
   }
 
+  const lastFile = path.join(out, 'review-last.md');
+  const rawFile = path.join(out, 'review-gpt.raw.log');
+  // Prompt goes through stdin (`-`) to avoid Windows quoting issues.
+  // cwd = artifact dir, so packet.md and review-last.md are relative.
   const result = spawnSync(
     'codex',
-    ['exec', '-s', 'read-only', '--skip-git-repo-check', '-C', out, prompt],
+    ['exec', '-s', 'read-only', '--skip-git-repo-check', '-o', 'review-last.md', '-'],
     {
+      cwd: out,
+      shell: process.platform === 'win32',
+      input: prompt,
       encoding: 'utf8',
       timeout: 10 * 60 * 1000,
       maxBuffer: 32 * 1024 * 1024,
     }
   );
 
-  const output = `${result.stdout || ''}\n${result.stderr || ''}`.trim();
-  const reviewFile = path.join(out, 'review-gpt.md');
-  writeText(reviewFile, output || '(empty)');
+  const raw = `${result.stdout || ''}\n${result.stderr || ''}`.trim();
+  writeText(rawFile, raw || '(empty)');
 
-  const ok = result.status === 0;
+  const last = exists(lastFile) ? readText(lastFile).trim() : '';
+  const ok = result.status === 0 && last.length > 0;
+  const reviewFile = path.join(out, 'review-gpt.md');
+  writeText(reviewFile, ok ? last : raw || '(empty)');
+
   if (!ok) writeText(promptFile, prompt + '\n\n<!-- codex failed; paste the above into GPT -->\n');
 
   console.log(
@@ -91,8 +102,9 @@ try {
         mode: ok ? 'auto' : 'fallback',
         status: result.status,
         reviewFile,
+        rawFile,
         promptFile,
-        output: output.slice(0, 4000),
+        output: (ok ? last : raw).slice(0, 4000),
       },
       null,
       2

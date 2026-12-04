@@ -95,10 +95,24 @@ function renderFindings(findings) {
 
 function renderEvidence(states) {
   if (!states?.results?.length) return '_没有状态截图。_';
-  return states.results
+  const shots = states.results
     .filter((r) => r.shot)
-    .map((r) => `- ${r.id}${r.state ? `（${r.state}）` : ''}：\`${r.shot}\``)
-    .join('\n');
+    .map((r) => `- ${r.id}${r.state ? `（${r.state}）` : ''}：\`${r.shot}\``);
+  const downloads = states.results
+    .filter((r) => r.download)
+    .map((r) => `- ${r.id} 下载：\`${r.download.file}\`（${r.download.size} bytes）`);
+  return [...shots, ...downloads].join('\n') || '_没有状态截图。_';
+}
+
+function renderDialogs(states) {
+  const dialogs = (states?.logs || []).filter((l) => l.type === 'dialog');
+  if (!dialogs.length) return '';
+  return [
+    '',
+    '## 页面对话框记录',
+    '',
+    ...dialogs.map((d) => `- ${d.dialogType}：${d.message || '(无文案)'}`),
+  ].join('\n');
 }
 
 try {
@@ -167,6 +181,7 @@ try {
     '## 状态证据',
     '',
     renderEvidence(states),
+    renderDialogs(states),
     '',
     '## 复审要求',
     '',
@@ -180,6 +195,7 @@ try {
     '4. 有没有 P0 / P1 被误降级？',
     '',
     '输出：新问题（位置 / 证据 / 严重度 / 建议）+ 对已修项的质疑 + 结论。',
+    '不要调用任何 skill、不要执行额外脚本或搜索；直接读本文件与其中引用的文件。',
     '',
   ].join('\n');
 

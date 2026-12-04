@@ -40,7 +40,7 @@
 
 ## Demo
 
-`demo/` 是一个故意留了 10 个体验问题的任务清单页。完整 before/after 与修法见 [`docs/demo/report.md`](docs/demo/report.md)。
+`demo/` 是一个故意留了体验问题的任务清单页：两镜审查 + 多轮 codex 复审（每轮补真实证据），完整 before/after 与修法见 [`docs/demo/report.md`](docs/demo/report.md)。
 
 | Before | After |
 |---|---|
@@ -114,7 +114,7 @@ node scripts/render.mjs  --out <dir>
 | `serve` | 起本地服务 + 健康检查；静态页零配置 |
 | `states` | Playwright-core + 系统 Chrome/Edge，按 `scenario.json` 截图 / 录屏 |
 | `packet` | git 用 `git diff`，非 git 用快照生成 `changes.patch`，汇总复审包 |
-| `review-gpt` | `codex exec` 自动复审；未登录 / 不可用自动降级为 `review-prompt.md` |
+| `review-gpt` | `codex exec` 自动复审；不可用 / 调用失败自动降级为 `review-prompt.md` |
 | `render` | 把 `review.json` 注入固定模板，生成 `review.html` |
 
 产物落在目标项目的 `.product-polish/<时间戳>/`：`context.json`、快照、`states/`、`findings.json`、`report.md`、diff/patch、`packet.md`、`review.html`。
@@ -137,7 +137,7 @@ npm run selftest
 - v1 只覆盖 **Web 前端**；不做原生 iOS / Android。
 - 一次一条主路径，不自动遍历全站。
 - 无源码（线上 URL）降级为只读建议，不声称已上线。
-- 自动复审需要 `codex login`；否则生成复审包，用户手动贴给 GPT。
+- 自动复审需要 `codex` CLI 可调用；调用失败时生成复审包，用户手动贴给 GPT。
 - 默认需要系统 Chrome / Edge；没有时退回 Playwright 自带 Chromium。
 
 ## 依赖
