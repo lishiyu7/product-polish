@@ -4,10 +4,14 @@
   "video": false,
   "steps": [
     { "id": "01-home", "action": "goto", "path": "/", "shot": "home", "fullPage": true },
-    { "id": "02-hover", "action": "hover", "selector": ".row", "shot": "hover", "state": "悬停", "wait": 200 },
-    { "id": "03-press", "action": "pressHold", "selector": "#delete", "state": "按下", "capture": "inner" },
-    { "id": "04-error", "action": "click", "selector": "#add", "shot": "error", "state": "出错", "wait": 200 },
-    { "id": "05-lang", "action": "click", "selector": "#lang", "shot": "lang", "state": "换内容", "wait": 200 },
-    { "id": "06-delete", "action": "click", "selector": "#delete", "shot": "empty", "state": "换内容", "wait": 200 }
+    { "id": "02-more", "action": "click", "selector": "#more-toggle", "shot": "more", "state": "出现", "wait": 200 },
+    { "id": "03-error", "action": "click", "selector": "#clear", "shot": false },
+    { "id": "03-error-add", "action": "click", "selector": "#add", "shot": "error", "state": "出错", "wait": 150 },
+    { "id": "04-danger", "action": "click", "selector": "#danger summary", "shot": "danger", "state": "出现", "wait": 150 },
+    { "id": "05-confirm", "action": "click", "selector": "#delete", "shot": "confirm", "state": "按下", "wait": 100 },
+    { "id": "06-delete", "action": "click", "selector": "#delete", "shot": "toast", "state": "完成", "wait": 300 },
+    { "id": "07-empty", "action": "wait", "ms": 350, "shot": "empty", "state": "换内容" },
+    { "id": "08-lang", "action": "click", "selector": "#lang", "shot": "lang", "state": "换内容", "wait": 300 },
+    { "id": "09-seed", "action": "click", "selector": "#seed", "shot": "seed", "state": "出现", "wait": 300 }
   ]
 }
