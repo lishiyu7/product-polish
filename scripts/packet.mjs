@@ -93,14 +93,29 @@ function renderFindings(findings) {
   ].join('\n');
 }
 
-function renderEvidence(states) {
+function renderEvidence(states, { maxShots = 12, referenced = new Set() } = {}) {
   if (!states?.results?.length) return '_没有状态截图。_';
-  const shots = states.results
-    .filter((r) => r.shot)
-    .map((r) => `- ${r.id}${r.state ? `（${r.state}）` : ''}：\`${r.shot}\``);
+  const allShots = states.results.filter((r) => r.shot);
+  const chosen = [];
+  const seen = new Set();
+  // Keep screenshots the findings point at, then fill with the rest.
+  for (const r of allShots) {
+    if (seen.has(r.id)) continue;
+    if (referenced.has(r.shot)) { chosen.push(r); seen.add(r.id); }
+  }
+  for (const r of allShots) {
+    if (chosen.length >= maxShots) break;
+    if (seen.has(r.id)) continue;
+    chosen.push(r); seen.add(r.id);
+  }
+  const shots = chosen.map(
+    (r) => `- ${r.id}${r.state ? `（${r.state}）` : ''}：\`${r.shot}\``
+  );
   const downloads = states.results
     .filter((r) => r.download)
     .map((r) => `- ${r.id} 下载：\`${r.download.file}\`（${r.download.size} bytes）`);
+  const omitted = allShots.length - chosen.length;
+  if (omitted > 0) shots.push(`- 另有 ${omitted} 张状态截图未列入（已达 --max-shots ${maxShots}）`);
   return [...shots, ...downloads].join('\n') || '_没有状态截图。_';
 }
 
@@ -125,6 +140,11 @@ try {
 
   const findings = readJson(path.join(out, 'findings.json'), { flow: '', items: [] });
   const states = readJson(path.join(out, 'states.json'), null);
+  const maxShots = Math.max(1, Number(args['max-shots'] || 12));
+  const referenced = new Set(
+    (findings.items || []).map((item) => item.evidence?.ref).filter(Boolean)
+  );
+  const maxDiffLines = Math.max(100, Number(args['max-diff-lines'] || 5000));
 
   const mode = args.mode || 'auto';
   let patch = '';
@@ -154,6 +174,11 @@ try {
   }
 
   writeText(patchFile, patch || '');
+  const patchLines = (patch || '').split('\n');
+  const packetPatch =
+    patchLines.length > maxDiffLines
+      ? `${patchLines.slice(0, maxDiffLines).join('\n')}\n... (diff truncated at ${maxDiffLines} lines; full patch: ${path.basename(patchFile)})`
+      : patch || '(no diff)';
 
   const generatedAt = new Date().toISOString();
   const packet = [
@@ -171,7 +196,7 @@ try {
     changedFiles.length ? changedFiles.map((f) => `- \`${f}\``).join('\n') : '_没有检测到文件改动。_',
     '',
     '~~~diff',
-    patch || '(no diff)',
+    packetPatch,
     '~~~',
     '',
     '## 问题清单',
@@ -180,7 +205,7 @@ try {
     '',
     '## 状态证据',
     '',
-    renderEvidence(states),
+    renderEvidence(states, { maxShots, referenced }),
     renderDialogs(states),
     '',
     '## 复审要求',

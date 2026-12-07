@@ -23,8 +23,8 @@ node scripts/serve.mjs   --out <artifact-dir>
 # 写 <artifact-dir>/scenario.json
 node scripts/states.mjs  --out <artifact-dir>
 # 写 <artifact-dir>/findings.json
-node scripts/packet.mjs  --out <artifact-dir> [--mode auto|git|patch] [--base <commit>]
-node scripts/review-gpt.mjs --out <artifact-dir> [--dry-run] [--no-codex]
+node scripts/packet.mjs  --out <artifact-dir> [--mode auto|git|patch] [--base <commit>] [--max-shots 12] [--max-diff-lines 5000]
+node scripts/review-gpt.mjs --out <artifact-dir> [--effort low|medium|high] [--timeout 300] [--dry-run] [--no-codex]
 # 达到阈值时写 <artifact-dir>/review.json
 node scripts/render.mjs  --out <artifact-dir>
 node scripts/serve.mjs   --out <artifact-dir> --stop
@@ -161,6 +161,14 @@ codex exec -s read-only "你是产品审查者。只评体验，不评代码风�
 
 **复审收敛**：默认最多 3 轮。满足「无新增 P0 / P1」即收口，剩余 P2 记入待办，不作为阻塞项。只有出现 P0、真实数据丢失风险或目标范围内的 P1 才进入下一轮；codex 提出的新功能 / 信息架构改动若超出「不改产品是什么」的边界，记录后拒绝。连续多轮只出 P2 时，停止复审并把精力放回真实项目验收。
 
+**速度默认**：
+
+- **默认不自动调用 codex**：生成 `packet.md` + `review-prompt.md` 就算完成复审准备；两镜、修复、走查、报告照常交付。
+- 只有用户明确要第二意见、或发版前的关键流程才跑；跑就**后台启动**，不阻塞走查、报告和截图整理。
+- 单页 / 组件跑 **1 轮**；跨页流程最多 **2 轮**；只有 P0 才允许第 3 轮。
+- 默认 `review-gpt` 使用 `model_reasoning_effort=low`、超时 **300 秒**；要深审再传 `--effort high --timeout 900`。实测低推理也可能超过 5 分钟，这是不默认跑它的原因。
+- `packet` 默认只带 **12 张**关键截图（findings 引用优先），diff 超过 5000 行会截断并在包里注明；完整 patch 仍在 `diff.patch` / `changes.patch`。
+
 ## 步骤 8 · 用户实测与交付
 
 - 打开页面（Windows `start`，macOS `open`）
@@ -254,7 +262,7 @@ git / gitlab 仓库：把 `.product-polish/` 写进 `.git/info/exclude`（只本
 - [ ] P0 / P1 清零
 - [ ] P2 全部记录成待办
 - [ ] 两镜复查完成
-- [ ] codex 复审无新增 P0 / P1（默认最多 3 轮；只出 P2 即收口）
+- [ ] 默认交付复审包；若用户要求跑 codex，则无新增 P0 / P1（单页 1 轮、跨页最多 2 轮、P0 才第 3 轮）
 - [ ] 浏览器实测证据齐全（before / after）
 - [ ] 用户亲手实测通过
 

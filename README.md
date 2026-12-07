@@ -103,8 +103,8 @@ mklink /D "%USERPROFILE%\.claude\skills\product-polish" "%CD%"
 node scripts/context.mjs --root <project> --out <dir>
 node scripts/serve.mjs   --out <dir> [--stop]
 node scripts/states.mjs  --out <dir> [--headful]
-node scripts/packet.mjs  --out <dir> [--mode auto|git|patch]
-node scripts/review-gpt.mjs --out <dir> [--dry-run]
+node scripts/packet.mjs  --out <dir> [--mode auto|git|patch] [--max-shots 12] [--max-diff-lines 5000]
+node scripts/review-gpt.mjs --out <dir> [--effort low|medium|high] [--timeout 300] [--no-codex] [--dry-run]
 node scripts/render.mjs  --out <dir>
 ```
 
@@ -112,10 +112,12 @@ node scripts/render.mjs  --out <dir>
 |---|---|
 | `context` | 识别静态 / npm 项目、框架、启动方式、路由与页面 |
 | `serve` | 起本地服务 + 健康检查；静态页零配置 |
-| `states` | Playwright-core + 系统 Chrome/Edge，按 `scenario.json` 截图 / 录屏 |
-| `packet` | git 用 `git diff`，非 git 用快照生成 `changes.patch`，汇总复审包 |
-| `review-gpt` | `codex exec` 自动复审；不可用 / 调用失败自动降级为 `review-prompt.md` |
+| `states` | Playwright-core + 系统 Chrome/Edge，按 `scenario.json` 截图 / 录屏；结果带每步耗时 |
+| `packet` | git 用 `git diff`，非 git 用快照生成 `changes.patch`，汇总复审包；默认 12 张关键截图、diff 超 5000 行截断 |
+| `review-gpt` | `codex exec` 自动复审；默认低推理 / 300 秒，失败自动降级为 `review-prompt.md`；深审用 `--effort high --timeout 900` |
 | `render` | 把 `review.json` 注入固定模板，生成 `review.html` |
+
+**速度建议**：默认只生成 `packet.md` + `review-prompt.md`，不自动跑 codex；单页审核通常在分钟级完成。需要第二意见时再后台跑（单页 1 轮、跨页最多 2 轮，`--effort low --timeout 300`）；发版前深审用 `--effort high --timeout 900`。
 
 产物落在目标项目的 `.product-polish/<时间戳>/`：`context.json`、快照、`states/`、`findings.json`、`report.md`、diff/patch、`packet.md`、`review.html`。
 

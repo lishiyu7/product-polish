@@ -70,20 +70,36 @@ try {
 
   const lastFile = path.join(out, 'review-last.md');
   const rawFile = path.join(out, 'review-gpt.raw.log');
+  // Default to a fast pass: low effort and a 5 minute cap. Pass
+  // --effort high --timeout 900 for a deeper review.
+  const timeoutSec = Math.max(30, Number(args.timeout || 300));
+  const effort = args.effort || process.env.PRODUCT_POLISH_EFFORT || 'low';
+  const startedAt = Date.now();
   // Prompt goes through stdin (`-`) to avoid Windows quoting issues.
   // cwd = artifact dir, so packet.md and review-last.md are relative.
   const result = spawnSync(
     'codex',
-    ['exec', '-s', 'read-only', '--skip-git-repo-check', '-o', 'review-last.md', '-'],
+    [
+      'exec',
+      '-c',
+      `model_reasoning_effort=${effort}`,
+      '-s',
+      'read-only',
+      '--skip-git-repo-check',
+      '-o',
+      'review-last.md',
+      '-',
+    ],
     {
       cwd: out,
       shell: process.platform === 'win32',
       input: prompt,
       encoding: 'utf8',
-      timeout: 10 * 60 * 1000,
+      timeout: timeoutSec * 1000,
       maxBuffer: 32 * 1024 * 1024,
     }
   );
+  const elapsedMs = Date.now() - startedAt;
 
   const raw = `${result.stdout || ''}\n${result.stderr || ''}`.trim();
   writeText(rawFile, raw || '(empty)');
@@ -101,6 +117,9 @@ try {
         ok,
         mode: ok ? 'auto' : 'fallback',
         status: result.status,
+        timeoutSec,
+        effort,
+        elapsedMs,
         reviewFile,
         rawFile,
         promptFile,

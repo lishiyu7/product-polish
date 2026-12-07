@@ -39,6 +39,8 @@ async function act(page, step, baseUrl, { id, statesDir, downloadsDir, meta }) {
       await page.screenshot({
         path: path.join(statesDir, name),
         fullPage: !!step.fullPage,
+        animations: 'disabled',
+        caret: 'hide',
       });
       // Move away before releasing so the press does not trigger a click.
       await page.mouse.move(0, 0);
@@ -164,6 +166,7 @@ async function main() {
     const step = scenario.steps[i];
     const id = step.id || `step-${String(i + 1).padStart(2, '0')}`;
 
+    const startedAt = Date.now();
     try {
       const meta = {};
       const innerShot = await act(page, step, baseUrl, { id, statesDir, downloadsDir, meta });
@@ -194,6 +197,7 @@ async function main() {
         shot,
         download: meta.download || null,
         evidence: 'observed',
+        ms: Date.now() - startedAt,
         ok: true,
       });
     } catch (err) {

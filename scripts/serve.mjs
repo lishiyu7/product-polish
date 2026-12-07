@@ -36,6 +36,9 @@ try {
   let pid = null;
   let url = args.url || null;
   let command = null;
+  // Appended logs keep dead URLs from earlier runs; start clean so
+  // waitForLogUrl never picks a stale port.
+  if (!args.url) fs.writeFileSync(logFile, '');
 
   if (url) {
     const reachable = await waitForUrl(url, { timeout: 5000 });
